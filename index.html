@@ -15,8 +15,8 @@
 <style>
 /* VOICE everyday tool for a tennis coach, calm and quick with one thumb
    IDEA a coach's pocket book: one page for money, one for clients' prepaid hours
-   PICTURE the two monthly totals drawn large (revenue light blue, expenses light red); hour bars per client
-   COLOUR fixed night ground #0e1420, surface #162032, ink #eef3fa, revenue #7cc8f5, expenses #ff8a8a
+   PICTURE the two monthly totals drawn large (income light blue, expenses light red); hour bars per client
+   COLOUR fixed night ground #0e1420, surface #162032, ink #eef3fa, income #7cc8f5, expenses #ff8a8a
    TYPE Outfit for figures and titles, Inter for text
    LAYOUT one phone column (max 560px, centred on laptops): tabs, month, totals, then the two lists or the client cards */
 :root{color-scheme:dark;--bg:#0e1420;--sf:#162032;--sf2:#1d2a40;--ink:#eef3fa;--mute:#8f9db3;--line:#24324a;--rev:#7cc8f5;--exp:#ff8a8a}
@@ -91,6 +91,7 @@ footer{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 1
 .sheet{background:var(--sf);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:94%;overflow:auto;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .sheet h3{font:600 21px Outfit,sans-serif;margin:0}
+.sheet h3.sub{font:600 15px Outfit,sans-serif;color:var(--mute);margin:24px 2px 6px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .link{border:0;background:none;color:var(--rev);font-weight:600;height:44px;padding:0 8px}
 .big{width:100%;font:700 40px Outfit,sans-serif;border:0;border-bottom:2px solid var(--line);background:none;padding:4px 0;outline:none;border-radius:0}
@@ -147,17 +148,45 @@ label,.lbl{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
 .dots{display:flex;gap:3px;height:6px}
 .dots i{width:6px;height:6px;border-radius:3px}
 .dots .r{background:var(--rev)}.dots .x{background:var(--exp)}
-.dayf{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sf);border-radius:12px;padding:4px 4px 4px 14px;margin-top:14px;font-size:15px}
+.dayf{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sf);border-radius:12px;padding:10px 14px;margin-top:14px;font-size:15px}
 .more{width:100%;height:44px;border:0;background:none;color:var(--mute);font-weight:600;font-size:15px}
 .more:hover{color:var(--ink)}
+.topbar{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px}
+.topbar .icon{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:var(--ink)}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mt{font:600 18px Outfit,sans-serif;white-space:nowrap;text-align:center}
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:12px;border-bottom:1px solid var(--line)}
+.cb{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%;min-width:0}
+.cb i{flex:1;border-radius:3px 3px 0 0}
+.ci{background:var(--rev)}.ce{background:var(--exp)}
+.clab{display:flex;gap:2px;margin-top:4px}
+.clab span{flex:1;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;overflow:visible;min-width:0}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.cats .row{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0}
+.cats .row>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cats .bar{height:8px;border-radius:4px;background:var(--bg)}
+.cats .bar i{display:block;height:100%;border-radius:4px}
+.v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.dots .m{background:var(--mute)}
+.shd{font:600 17px Outfit,sans-serif;margin:18px 2px 4px}
+.appt{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.amain{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:10px;align-items:center;border:0;background:none;text-align:left;padding:10px 4px;min-height:60px;color:var(--ink);border-radius:10px}
+.amain:hover{background:var(--sf)}
+.atime{font:600 16px Outfit,sans-serif;white-space:nowrap}
+.atime small{display:block;font:400 13px Inter,sans-serif;color:var(--mute)}
+.adone{width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:none;color:var(--mute);font-size:20px}
+.adone[aria-pressed=true]{background:var(--rev);border-color:var(--rev);color:var(--bg)}
+.appt.done .t{text-decoration:line-through;color:var(--mute)}
 @media(min-width:760px){.wrap{max-width:940px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}#vclients{max-width:600px;margin:0 auto}}
 @media(prefers-reduced-motion:reduce){.split i{transition:none}.sheet{animation:none}}
 </style></head><body>
 <div class="wrap">
-  <div class="tabs" role="tablist">
+  <div class="topbar"><div class="tabs" role="tablist">
     <button role="tab" id="tmoney" aria-selected="true" aria-controls="vmoney">Money</button>
     <button role="tab" id="tclients" aria-selected="false" aria-controls="vclients">Clients</button>
-  </div>
+  </div><button class="icon" type="button" id="anbtn" aria-label="Analytics"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></button></div>
 
   <section id="vmoney" role="tabpanel" aria-labelledby="tmoney">
     <div class="mbar"><button class="icon" id="prev" aria-label="Previous month">‹</button><button class="mlab" id="mlab" type="button" aria-expanded="false" aria-controls="cal"><span id="mlabel"></span><i>▾</i></button><button class="icon" id="next" aria-label="Next month">›</button></div>
@@ -166,19 +195,19 @@ label,.lbl{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
     </div>
     <div class="cal" id="cal" hidden><div class="wd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="gd" id="calg"></div></div>
     <div class="sum">
-      <div class="tot rev"><small>Revenue</small><b id="trev"></b><span id="nrev"></span></div>
+      <div class="tot rev"><small>Income</small><b id="trev"></b><span id="nrev"></span></div>
       <div class="tot exp"><small>Expenses</small><b id="texp"></b><span id="nexp"></span></div>
     </div>
     <div class="balrow"><span id="ballbl">Overall this month</span><b id="bal"></b></div>
     <div class="split" aria-hidden="true"><i class="a" id="sa"></i><i class="b" id="sb"></i><i class="z" id="sz"></i></div>
     <p class="note" id="msample" hidden>These are example entries so you can see how it works. They disappear as soon as you add your first one.</p>
-    <div class="dayf" id="dayf" hidden><span id="dayl"></span><button class="link" type="button" id="dayx">Whole month</button></div>
+    <div class="dayf" id="dayf" hidden><span><span id="dayl"></span><span class="s">Tap the day again to see the whole month</span></span></div>
     <div class="cols">
 
     <section class="blk rev" aria-labelledby="hrev">
-      <div class="bh"><h2 id="hrev">Revenue</h2><span id="srev"></span></div>
+      <div class="bh"><h2 id="hrev">Income</h2><span id="srev"></span></div>
       <div id="lrev"></div><button class="more" type="button" data-more="in" hidden></button>
-      <button class="addline rev" type="button" data-add="in">+ Add revenue</button>
+      <button class="addline rev" type="button" data-add="in">+ Add income</button>
     </section>
     <section class="blk exp" aria-labelledby="hexp">
       <div class="bh"><h2 id="hexp">Expenses</h2><span id="sexp"></span></div>
@@ -194,8 +223,18 @@ label,.lbl{display:block;font-size:13px;color:var(--mute);margin:16px 0 6px}
       <div class="tot"><small>Taught this month</small><b id="cht"></b><span id="chs"></span></div>
     </div>
     <p class="note" id="csample" hidden>These are example clients. They disappear as soon as you add your first real one.</p>
-    <button class="addline cl" type="button" id="addc">+ New client</button>
-    <div id="clist"></div>
+    <div class="seg two" role="group" aria-label="Clients view" id="csub"><button type="button" data-v="list" aria-pressed="true">Clients</button><button type="button" data-v="sched" aria-pressed="false">Schedule</button></div>
+    <div id="cvlist">
+      <button class="addline cl" type="button" id="addc">+ New client</button>
+      <div id="clist"></div>
+    </div>
+    <div id="cvsched" hidden>
+      <div class="mbar"><button class="icon" id="sprev" aria-label="Previous month">‹</button><span class="mt" id="slabel"></span><button class="icon" id="snext" aria-label="Next month">›</button></div>
+      <div class="cal"><div class="wd"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div><div class="gd" id="scal"></div></div>
+      <h2 class="shd" id="sdl"></h2>
+      <div id="slist"></div>
+      <button class="addline cl" type="button" id="adda">+ Add appointment</button>
+    </div>
   </section>
 
   <footer>
@@ -246,6 +285,10 @@ let filter='all',tab='money';
 let ym=[now.getFullYear(),now.getMonth()];
 let entries=ls.get('mn.entries',[]).filter(validE).map(cleanE);
 let clients=ls.get('mn.clients',[]).filter(validC).map(cleanC);
+const TIME=/^\d{2}:\d{2}$/;
+const validA=a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&a.name.trim()!==''&&typeof a.date==='string'&&DATE.test(a.date)&&typeof a.time==='string'&&TIME.test(a.time)&&Number.isFinite(a.dur)&&a.dur>0;
+const cleanA=a=>({kind:'appt',id:String(a.id),clientId:typeof a.clientId==='string'?a.clientId:null,name:String(a.name).slice(0,60),date:a.date,time:a.time,dur:a.dur,note:String(a.note||'').slice(0,80),done:!!a.done,sid:typeof a.sid==='string'?a.sid:null});
+let appts=ls.get('mn.appts',[]).filter(validA).map(cleanA);
 let usedE=ls.get('mn.used',false)||entries.length>0;
 let usedC=ls.get('mn.usedC',false)||clients.length>0;
 let mode='local',col=null;
@@ -264,8 +307,15 @@ const SAMPLE_C=[
  {id:'x1',name:'Maria Petrova',note:'Mon and Thu, 18:00',packs:[{id:'p1',date:sd(18),hours:15,paid:45000}],sessions:[1,2,3,4,5,6,7,8,9].map(i=>({id:'q'+i,date:sd(18-i*2),hours:1}))},
  {id:'x2',name:'Georgi Ivanov',note:'',packs:[{id:'p2',date:sd(7),hours:10,paid:30000}],sessions:[{id:'q20',date:sd(5),hours:1.5},{id:'q21',date:sd(2),hours:1.5}]},
  {id:'x3',name:'Elena (junior)',note:'Parent pays',packs:[{id:'p3',date:sd(25),hours:8,paid:20000}],sessions:[1,2,3,4,5,6,7].map(i=>({id:'r'+i,date:sd(25-i*3),hours:1}))}].map(cleanC);
+const fd=k=>{const x=new Date(now);x.setDate(x.getDate()+k);return isoOf(x.getFullYear(),x.getMonth(),x.getDate())};
+const SAMPLE_A=[
+ {id:'a1',clientId:'x1',name:'Maria Petrova',date:fd(0),time:'18:00',dur:1,note:'Court 2'},
+ {id:'a2',clientId:'x3',name:'Elena (junior)',date:fd(0),time:'16:00',dur:1,note:'',done:true},
+ {id:'a3',clientId:'x2',name:'Georgi Ivanov',date:fd(1),time:'10:30',dur:1.5,note:''},
+ {id:'a4',clientId:'x1',name:'Maria Petrova',date:fd(3),time:'18:00',dur:1,note:''}].map(cleanA);
 const sampleE=()=>!usedE&&!entries.length;
 const sampleC=()=>!usedC&&!clients.length;
+const sampleA=()=>sampleC()&&!appts.length;
 
 const fmt=c=>{try{return new Intl.NumberFormat(undefined,{style:'currency',currency:cur}).format(c/100)}catch(e){return (c/100).toFixed(2)+' '+cur}};
 const fH=n=>(Math.round(n*10)/10)+' h';
@@ -290,7 +340,7 @@ function renderMoney(){
   $('msample').hidden=!sampleE();
   const item=e=>`<button class="item" type="button" data-id="${esc(e.id)}"><span><span class="t">${esc(e.note||e.cat)}</span><span class="s">${esc(short(e.date))} · ${esc(e.cat)} · ${e.scope==='work'?'Work':'Personal'}</span></span><span class="amt ${e.type==='in'?'rev':'exp'}">${esc(fmt(e.amt))}</span></button>`;
   const when=selDay?'on this day':'this month';
-  for(const [k,list,el,word] of [['in',drv,'lrev','revenue'],['out',dex,'lexp','expenses']]){
+  for(const [k,list,el,word] of [['in',drv,'lrev','income'],['out',dex,'lexp','expenses']]){
     const all=open[k]||selDay;
     $(el).innerHTML=list.length?(all?list:list.slice(0,SHOW)).map(item).join(''):`<p class="none">No ${word} written down ${when}.</p>`;
     const m=document.querySelector(`[data-more="${k}"]`);m.hidden=selDay||list.length<=SHOW;m.textContent=open[k]?'Show less':'See all '+list.length;
@@ -317,25 +367,124 @@ function renderCal(rows){
   const has={};for(const e of rows){const h=has[e.date]=has[e.date]||{};h[e.type]=1}
   let g='';for(let i=0;i<lead;i++)g+='<span></span>';
   for(let d=1;d<=n;d++){const iso=isoOf(y,m,d);const h=has[iso]||{};
-    g+=`<button type="button" data-day="${iso}" class="${iso===today?'td':''}" aria-pressed="${iso===selDay}" aria-label="${d}${h.in?', has revenue':''}${h.out?', has expenses':''}">${d}<span class="dots">${h.in?'<i class="r"></i>':''}${h.out?'<i class="x"></i>':''}</span></button>`}
+    g+=`<button type="button" data-day="${iso}" class="${iso===today?'td':''}" aria-pressed="${iso===selDay}" aria-label="${d}${h.in?', has income':''}${h.out?', has expenses':''}">${d}<span class="dots">${h.in?'<i class="r"></i>':''}${h.out?'<i class="x"></i>':''}</span></button>`}
   $('calg').innerHTML=g;
 }
 function fit(){for(const b of document.querySelectorAll('.tot b')){if(!b.clientWidth)continue;let f=34;b.style.fontSize=f+'px';while(b.scrollWidth>b.clientWidth&&f>16){f-=1;b.style.fontSize=f+'px'}}}
-function render(){renderMoney();renderClients();fit()}
+const parseD=iso=>{const [a,b,c]=iso.split('-').map(Number);return new Date(a,b-1,c)};
+const D=dt=>isoOf(dt.getFullYear(),dt.getMonth(),dt.getDate());
+const addD=(dt,n)=>{const x=new Date(dt);x.setDate(x.getDate()+n);return x};
+const endT=(t,h)=>{const [a,b]=t.split(':').map(Number);const m=a*60+b+Math.round(h*60);return pad(Math.floor(m/60)%24)+':'+pad(m%60)};
+
+/* schedule */
+let csub='list',sym=[now.getFullYear(),now.getMonth()],sday=today;
+function renderSched(){
+  const A=sampleA()?SAMPLE_A:appts;
+  $('slabel').textContent=new Date(sym[0],sym[1],1).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const [y,m]=sym;const lead=(new Date(y,m,1).getDay()+6)%7;const n=new Date(y,m+1,0).getDate();
+  const by={};for(const a of A)(by[a.date]=by[a.date]||[]).push(a);
+  let g='';for(let i=0;i<lead;i++)g+='<span></span>';
+  for(let d=1;d<=n;d++){const iso=isoOf(y,m,d);const l=by[iso]||[];
+    g+=`<button type="button" data-sday="${iso}" class="${iso===today?'td':''}" aria-pressed="${iso===sday}" aria-label="${d}${l.length?', '+l.length+' appointments':''}">${d}<span class="dots">${l.slice(0,3).map(a=>`<i class="${a.done?'m':'r'}"></i>`).join('')}</span></button>`}
+  $('scal').innerHTML=g;
+  $('sdl').textContent=parseD(sday).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+(sday===today?' · Today':'');
+  const list=(by[sday]||[]).slice().sort((a,b)=>a.time<b.time?-1:1);
+  $('slist').innerHTML=list.length?list.map(a=>`<div class="appt${a.done?' done':''}"><button class="amain" type="button" data-appt="${esc(a.id)}"><span class="atime">${esc(a.time)}<small>until ${esc(endT(a.time,a.dur))}</small></span><span><span class="t">${esc(a.name)}</span><span class="s">${esc(fH(a.dur))}${a.note?' · '+esc(a.note):''}${a.done?' · done':''}</span></span></button><button class="adone" type="button" data-done="${esc(a.id)}" aria-pressed="${a.done}" aria-label="${a.done?'Mark as not done':'Mark as done'}">✓</button></div>`).join(''):'<p class="none">No appointments on this day.</p>';
+}
+function showCsub(v){csub=v;press2('#csub',v);$('cvlist').hidden=v!=='list';$('cvsched').hidden=v!=='sched'}
+function press2(sel,v){for(const b of document.querySelectorAll(sel+' button'))b.setAttribute('aria-pressed',String(b.dataset.v===v))}
+
+/* analytics */
+const an={per:'month',off:0,from:null,to:null,scope:'all'};
+function anRange(){
+  const t=new Date(now.getFullYear(),now.getMonth(),now.getDate());let s,e,label,b=[];
+  const dm=x=>x.toLocaleDateString(undefined,{day:'numeric',month:'short'});
+  if(an.per==='week'){s=addD(t,-((t.getDay()+6)%7)+an.off*7);e=addD(s,6);label=dm(s)+' – '+dm(e)+' '+e.getFullYear();
+    for(let i=0;i<7;i++){const x=addD(s,i);b.push({s:D(x),e:D(x),l:x.toLocaleDateString(undefined,{weekday:'short'})})}}
+  else if(an.per==='month'){s=new Date(t.getFullYear(),t.getMonth()+an.off,1);e=new Date(s.getFullYear(),s.getMonth()+1,0);label=s.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    for(let i=1;i<=e.getDate();i++){const x=new Date(s.getFullYear(),s.getMonth(),i);b.push({s:D(x),e:D(x),l:String(i)})}}
+  else if(an.per==='year'){const y=t.getFullYear()+an.off;s=new Date(y,0,1);e=new Date(y,11,31);label=String(y);
+    for(let m=0;m<12;m++)b.push({s:isoOf(y,m,1),e:D(new Date(y,m+1,0)),l:new Date(y,m,1).toLocaleDateString(undefined,{month:'narrow'})})}
+  else{let f=an.from||D(addD(t,-29)),to=an.to||D(t);if(f>to)[f,to]=[to,f];s=parseD(f);e=parseD(to);label=dm(s)+' – '+dm(e);
+    const days=Math.round((e-s)/864e5)+1;
+    if(days<=31){for(let i=0;i<days;i++){const x=addD(s,i);b.push({s:D(x),e:D(x),l:String(x.getDate())})}}
+    else if(days<=190){for(let x=new Date(s);x<=e;x=addD(x,7)){const z=addD(x,6);b.push({s:D(x),e:D(z>e?e:z),l:x.getDate()+'/'+(x.getMonth()+1)})}}
+    else{for(let x=new Date(s.getFullYear(),s.getMonth(),1);x<=e;x=new Date(x.getFullYear(),x.getMonth()+1,1)){const z=new Date(x.getFullYear(),x.getMonth()+1,0);b.push({s:D(x<s?s:x),e:D(z>e?e:z),l:x.toLocaleDateString(undefined,{month:'short'})})}}}
+  if(b.length>12){const st=Math.ceil(b.length/7);b.forEach((x,i)=>{if(i%st&&i!==b.length-1)x.l=''})}
+  return {s:D(s),e:D(e),label,b};
+}
+function anHtml(){
+  const R=anRange();const all=sampleE()?SAMPLE_E:entries;
+  const src=all.filter(e=>e.date>=R.s&&e.date<=R.e&&(an.scope==='all'||e.scope===an.scope));
+  const sum=(l,t)=>l.filter(e=>e.type===t).reduce((s,e)=>s+e.amt,0);
+  const ti=sum(src,'in'),te=sum(src,'out'),o=ti-te;
+  const bk=R.b.map(x=>{const l=src.filter(e=>e.date>=x.s&&e.date<=x.e);return {...x,i:sum(l,'in'),x:sum(l,'out')}});
+  const mx=Math.max(1,...bk.map(x=>Math.max(x.i,x.x)));
+  const sess=(sampleC()?SAMPLE_C:clients).flatMap(c=>c.sessions).filter(x=>x.date>=R.s&&x.date<=R.e);
+  const hrs=sess.reduce((s,x)=>s+x.hours,0);
+  const wi=all.filter(e=>e.date>=R.s&&e.date<=R.e&&e.type==='in'&&e.scope==='work').reduce((s,e)=>s+e.amt,0);
+  const catRows=(t,col)=>{const by={};for(const e of src)if(e.type===t)by[e.cat]=(by[e.cat]||0)+e.amt;const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);const m=cs.length?cs[0][1]:1;
+    return cs.length?cs.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${Math.max(3,v/m*100)}%;background:var(${col})"></i></span><span class="v">${esc(fmt(v))}</span></div>`).join(''):'<p class="none">Nothing in this period.</p>'};
+  const P={week:'Week',month:'Month',year:'Year',custom:'Custom'};
+  return `<div class="shead"><h3>Analytics</h3><button class="link" type="button" data-act="close">Close</button></div>
+   <div class="seg four" style="margin-top:6px">${Object.keys(P).map(p=>`<button type="button" data-per="${p}" aria-pressed="${an.per===p}">${P[p]}</button>`).join('')}</div>
+   ${an.per==='custom'?`<div class="row2"><div><label for="afrom">From</label><input class="field" type="date" id="afrom" value="${R.s}"></div><div><label for="ato">To</label><input class="field" type="date" id="ato" value="${R.e}"></div></div>`
+     :`<div class="mbar"><button class="icon" type="button" data-nav="-1" aria-label="Previous">‹</button><span class="mt">${esc(R.label)}</span><button class="icon" type="button" data-nav="1" aria-label="Next">›</button></div>`}
+   <div class="seg">${['all','personal','work'].map(k=>`<button type="button" data-sc="${k}" aria-pressed="${an.scope===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div>
+   <div class="sum"><div class="tot rev" style="background:var(--bg)"><small>Income</small><b>${esc(fmt(ti))}</b></div><div class="tot exp" style="background:var(--bg)"><small>Expenses</small><b>${esc(fmt(te))}</b></div></div>
+   <div class="balrow"><span>Overall</span><b>${(o>0?'+':o<0?'−':'')+esc(fmt(Math.abs(o)))}</b></div>
+   <h3 class="sub">Over time</h3>
+   <div class="chart" role="img" aria-label="Income and expenses over time">${bk.map(x=>`<div class="cb"><i class="ci" style="height:${x.i/mx*100}%"></i><i class="ce" style="height:${x.x/mx*100}%"></i></div>`).join('')}</div>
+   <div class="clab">${bk.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>
+   <div class="legend"><span><i class="ci"></i>Income</span><span><i class="ce"></i>Expenses</span></div>
+   <h3 class="sub">Coaching</h3>
+   <div class="sum"><div class="tot" style="background:var(--bg)"><small>Hours taught</small><b>${esc(fH(hrs))}</b><span>${sess.length} sessions</span></div>
+   <div class="tot" style="background:var(--bg)"><small>Per hour taught</small><b>${hrs?esc(fmt(Math.round(wi/hrs))):'–'}</b><span>work income ÷ hours</span></div></div>
+   <h3 class="sub">Expenses by category</h3><div class="cats">${catRows('out','--exp')}</div>
+   <h3 class="sub">Income by category</h3><div class="cats">${catRows('in','--rev')}</div>
+   <div class="acts" style="margin-top:18px"><button type="button" class="btn ghost" data-act="close">Close</button></div>`;
+}
+function drawStats(){const st=$('sheet').scrollTop;$('sheet').innerHTML=anHtml();$('sheet').scrollTop=st;fit()}
+
+/* appointments sheet */
+const as={id:null};
+function openAppt(a){
+  const real=a&&!sampleA();as.id=real?a.id:null;
+  const cl=clients.slice().sort((x,y)=>x.name.localeCompare(y.name));
+  const sel=a?(a.clientId&&getC(a.clientId)?a.clientId:'__other'):(cl[0]?cl[0].id:'__other');
+  openSheet(`<form id="aform" novalidate><h3>${real?'Edit':'New'} appointment</h3>
+   <label for="acl">Client</label><select class="field" id="acl">${cl.map(c=>`<option value="${esc(c.id)}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('')}<option value="__other"${sel==='__other'?' selected':''}>Someone else…</option></select>
+   <div id="anw"${sel==='__other'?'':' hidden'}><label for="aname">Name</label><input class="field" id="aname" maxlength="60" autocomplete="off" value="${a&&sel==='__other'?esc(a.name):''}"></div>
+   <div class="row2"><div><label for="adate">Date</label><input class="field" type="date" id="adate" value="${esc(a?a.date:sday)}"></div><div><label for="atime">Time</label><input class="field" type="time" id="atime" value="${esc(a?a.time:'17:00')}"></div></div>
+   <div class="row2"><div><label for="adur">Length</label><select class="field" id="adur">${[0.5,1,1.5,2,2.5,3].map(h=>`<option value="${h}"${h===(a?a.dur:1)?' selected':''}>${h} h</option>`).join('')}</select></div>
+   ${real?'':`<div><label for="arep">Repeat</label><select class="field" id="arep"><option value="0">Doesn’t repeat</option><option value="4">Weekly, 4 weeks</option><option value="8">Weekly, 8 weeks</option><option value="12">Weekly, 12 weeks</option></select></div>`}</div>
+   <label for="anote">Note</label><input class="field" id="anote" maxlength="80" placeholder="Optional, e.g. court 3" autocomplete="off" value="${a?esc(a.note):''}">
+   ${!real&&!cl.length?'<p class="s" style="margin:12px 0 0">Tip: add the client first in the Clients list, then marking a lesson as done will count their hours automatically.</p>':''}
+   <p class="err" id="ferr" role="alert"></p>
+   <div class="acts">${real?'<button type="button" class="btn del" data-act="adel">Delete</button>':''}<button type="button" class="btn ghost" data-act="close">Cancel</button><button type="submit" class="btn">Save</button></div></form>`,'appt');
+}
+function toggleDone(id){
+  if(sampleA()){toast('That’s an example. Add your own appointment first.');return}
+  const a=appts.find(x=>x.id===id);if(!a)return;const n={...a};const c=a.clientId?getC(a.clientId):null;
+  if(!a.done){n.done=true;if(c){const sid=uid('s');const nc=copyC(c);nc.sessions.push({id:sid,date:a.date,hours:a.dur});put(nc);n.sid=sid;toast('Done · '+fH(a.dur)+' counted for '+c.name)}else toast('Marked as done')}
+  else{n.done=false;if(c&&a.sid){const nc=copyC(c);nc.sessions=nc.sessions.filter(s=>s.id!==a.sid);put(nc)}n.sid=null;toast('Marked as not done')}
+  put(n);
+}
+function render(){renderMoney();renderClients();renderSched();fit()}
 
 /* storage */
 function setStore(msg){$('store').textContent=msg||'Saved on this phone'}
-function saveLocal(){ls.set('mn.entries',entries);ls.set('mn.clients',clients)}
+function saveLocal(){ls.set('mn.entries',entries);ls.set('mn.clients',clients);ls.set('mn.appts',appts)}
 function dbFail(){mode='local';setStore('Couldn’t save to the account, saving on this phone instead')}
 async function put(d){
-  const arr=d.kind==='client'?clients:entries;
+  const arr=d.kind==='client'?clients:d.kind==='appt'?appts:entries;
   const i=arr.findIndex(x=>x.id===d.id);if(i>=0)arr[i]=d;else arr.push(d);
-  if(d.kind==='client'){usedC=true;ls.set('mn.usedC',true)}else{usedE=true;ls.set('mn.used',true)}
+  if(d.kind==='client'){usedC=true;ls.set('mn.usedC',true)}else if(d.kind!=='appt'){usedE=true;ls.set('mn.used',true)}
   saveLocal();render();if(typeof backupLabel==='function')backupLabel();
   if(mode==='db'){try{await col.doc(d.id).set(d)}catch(err){dbFail()}}
 }
 async function del(d){
-  if(d.kind==='client')clients=clients.filter(x=>x.id!==d.id);else entries=entries.filter(x=>x.id!==d.id);
+  if(d.kind==='client')clients=clients.filter(x=>x.id!==d.id);else if(d.kind==='appt')appts=appts.filter(x=>x.id!==d.id);else entries=entries.filter(x=>x.id!==d.id);
   saveLocal();render();
   if(mode==='db'){try{await col.doc(d.id).delete()}catch(err){dbFail()}}
 }
@@ -360,7 +509,7 @@ const press=(sel,v)=>{for(const b of $('sheet').querySelectorAll(sel+' button'))
 const es={id:null,type:'out',scope:'personal',cat:null};
 function entryChips(){const list=cats[es.type][es.scope].slice();if(es.cat&&!list.includes(es.cat))list.unshift(es.cat);
   $('sheet').querySelector('#fcat').innerHTML=list.map(c=>`<button type="button" data-v="${esc(c)}" aria-pressed="${c===es.cat}">${esc(c)}</button>`).join('')}
-function entryTitle(){$('sheet').querySelector('h3').textContent=(es.id?'Edit ':'New ')+(es.type==='in'?'revenue':'expense')}
+function entryTitle(){$('sheet').querySelector('h3').textContent=(es.id?'Edit ':'New ')+(es.type==='in'?'income':'expense')}
 function openEntry(e,type){
   const real=e&&!sampleE();
   es.id=real?e.id:null;es.type=e?e.type:type;es.scope=e?e.scope:(filter==='personal'?'personal':filter==='work'?'work':(type==='in'?'work':'personal'));es.cat=e?e.cat:null;es.draft=null;
@@ -368,7 +517,7 @@ function openEntry(e,type){
 }
 function openSheetEntry(real,d,isNew){
   openSheet(`<form id="eform" novalidate><h3></h3>
-   <div class="pair" id="ftype" role="group" aria-label="Type" style="margin-top:14px"><button type="button" class="i" data-v="in">Revenue</button><button type="button" class="o" data-v="out">Expense</button></div>
+   <div class="pair" id="ftype" role="group" aria-label="Type" style="margin-top:14px"><button type="button" class="i" data-v="in">Income</button><button type="button" class="o" data-v="out">Expense</button></div>
    <label for="famt">Amount</label><input class="big" id="famt" inputmode="decimal" placeholder="0.00" autocomplete="off" data-focus value="${esc(d.amt||'')}">
    <span class="lbl">For</span><div class="pair" id="fscope" role="group" aria-label="Personal or work"><button type="button" data-v="personal">Personal</button><button type="button" data-v="work">Work</button></div>
    <div class="lblrow"><span class="lbl">Category</span><button class="link" type="button" data-act="catedit">Edit categories</button></div><div class="chips" id="fcat"></div>
@@ -382,7 +531,7 @@ function openSheetEntry(real,d,isNew){
 /* category manager */
 function catHtml(){const list=cats[es.type][es.scope];
   return `<h3>Categories</h3><div class="s" style="margin-top:4px">Tap a name to rename it. Entries you already saved update too.</div>
-   <div class="pair" id="mtype" role="group" aria-label="Type" style="margin-top:14px"><button type="button" class="i" data-v="in">Revenue</button><button type="button" class="o" data-v="out">Expense</button></div>
+   <div class="pair" id="mtype" role="group" aria-label="Type" style="margin-top:14px"><button type="button" class="i" data-v="in">Income</button><button type="button" class="o" data-v="out">Expense</button></div>
    <div class="pair" id="mscope" role="group" aria-label="Personal or work" style="margin-top:8px"><button type="button" data-v="personal">Personal</button><button type="button" data-v="work">Work</button></div>
    <div id="clist2">${list.length?list.map((c,i)=>`<div class="crow"><input class="field" data-ci="${i}" maxlength="30" value="${esc(c)}" aria-label="Category name"><button class="x" type="button" data-act="catdel" data-ci="${i}" aria-label="Delete ${esc(c)}">×</button></div>`).join(''):'<p class="none">No categories here yet.</p>'}</div>
    <div class="crow" style="margin-top:14px"><input class="field" id="catnew" maxlength="30" placeholder="New category" autocomplete="off"><button class="x" type="button" data-act="catadd" aria-label="Add category" style="color:var(--rev);font-size:26px">+</button></div>
@@ -399,7 +548,10 @@ async function renameCat(i,name){const list=cats[es.type][es.scope];const old=li
   const hit=entries.filter(e=>e.type===es.type&&e.scope===es.scope&&e.cat===old);
   for(const e of hit){await put({...e,cat:name})}
   drawCats();toast('Renamed to '+name+(hit.length?' · '+hit.length+' entries updated':''));}
-$('sheet').addEventListener('change',ev=>{if(sheetKind!=='cats')return;const i=ev.target.dataset.ci;if(i!=null)renameCat(Number(i),ev.target.value)});
+$('sheet').addEventListener('change',ev=>{
+  if(sheetKind==='stats'&&(ev.target.id==='afrom'||ev.target.id==='ato')){an.from=val('afrom').value||null;an.to=val('ato').value||null;drawStats();return}
+  if(sheetKind==='appt'&&ev.target.id==='acl'){val('anw').hidden=ev.target.value!=='__other';if(ev.target.value==='__other')val('aname').focus();return}
+  if(sheetKind!=='cats')return;const i=ev.target.dataset.ci;if(i!=null)renameCat(Number(i),ev.target.value)});
 $('sheet').addEventListener('keydown',ev=>{if(sheetKind==='cats'&&ev.key==='Enter'){ev.preventDefault();if(ev.target.id==='catnew')$('sheet').querySelector('[data-act=catadd]').click();else ev.target.blur()}});
 
 /* client sheets */
@@ -410,7 +562,7 @@ function openNewClient(){
    <div><label for="cpaid">Amount paid</label><input class="field" id="cpaid" inputmode="decimal" placeholder="Optional"></div></div>
    <label for="cdate">Paid on</label><input class="field" id="cdate" type="date" value="${today}">
    <label for="cnote">Note</label><input class="field" id="cnote" maxlength="120" placeholder="Optional, e.g. phone or usual time" autocomplete="off">
-   <label class="check"><input type="checkbox" id="crev" checked> Also add the payment to Revenue</label>
+   <label class="check"><input type="checkbox" id="crev" checked> Also add the payment to Income</label>
    <p class="err" id="ferr" role="alert"></p>
    <div class="acts"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="submit" class="btn">Add client</button></div></form>`,'newclient');
 }
@@ -428,7 +580,7 @@ function detailHtml(c,sample){
    <div class="pack" id="packf" hidden><div class="row2"><div><label for="phours">Hours paid for</label><input class="field" id="phours" inputmode="decimal" value="10"></div>
     <div><label for="ppaid">Amount paid</label><input class="field" id="ppaid" inputmode="decimal" placeholder="Optional"></div></div>
     <label for="pdate">Paid on</label><input class="field" id="pdate" type="date" value="${today}">
-    <label class="check"><input type="checkbox" id="prev2" checked> Also add the payment to Revenue</label>
+    <label class="check"><input type="checkbox" id="prev2" checked> Also add the payment to Income</label>
     <div class="acts"><button type="button" class="btn" data-act="padd">Save hours</button></div></div>
    <p class="err" id="ferr" role="alert"></p>
    <h3 class="sub" style="margin-top:18px">History</h3><div class="hist">${hist.length?hist.map(h=>h.k==='p'
@@ -456,6 +608,13 @@ const val=id=>$('sheet').querySelector('#'+id);
 /* sheet actions */
 $('sheet').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
+  if(sheetKind==='stats'){
+    if(b.dataset.per){an.per=b.dataset.per;an.off=0;drawStats();return}
+    if(b.dataset.sc){an.scope=b.dataset.sc;drawStats();return}
+    if(b.dataset.nav){an.off+=Number(b.dataset.nav);drawStats();return}
+    if(b.dataset.act==='close')closeSheet();return;
+  }
+  if(sheetKind==='appt'&&b.dataset.act==='adel'){const a=appts.find(x=>x.id===as.id);closeSheet();if(a){del(a);toast('Appointment deleted',()=>put(a))}return}
   if(sheetKind==='entry'){
     if(b.closest('#ftype')){es.type=b.dataset.v;es.cat=null;press('#ftype',es.type);entryTitle();entryChips();return}
     if(b.closest('#fscope')){es.scope=b.dataset.v;if(!cats[es.type][es.scope].includes(es.cat))es.cat=null;press('#fscope',es.scope);entryChips();return}
@@ -494,6 +653,18 @@ $('sheet').addEventListener('click',ev=>{
 });
 $('sheet').addEventListener('submit',ev=>{
   ev.preventDefault();const f=ev.target;
+  if(f.id==='aform'){
+    const sel=val('acl').value;let name='',clientId=null;
+    if(sel==='__other'){name=val('aname').value.trim();if(!name){err('Please enter a name.');val('aname').focus();return}}
+    else{const c=getC(sel);if(!c){err('Please choose a client.');return}clientId=sel;name=c.name}
+    const date=val('adate').value||sday,time=TIME.test(val('atime').value)?val('atime').value:'17:00',dur=Number(val('adur').value)||1,note=val('anote').value.trim();
+    if(as.id){const old=appts.find(x=>x.id===as.id);if(old){let n={...old,clientId,name,date,time,dur,note};
+        if(old.done&&old.sid&&(old.clientId!==clientId||old.dur!==dur||old.date!==date)){const oc=old.clientId?getC(old.clientId):null;if(oc){const x=copyC(oc);x.sessions=x.sessions.filter(s=>s.id!==old.sid);put(x)}n.sid=null;
+          const nc=clientId?getC(clientId):null;if(nc){const sid=uid('s');const x=copyC(nc);x.sessions.push({id:sid,date,hours:dur});put(x);n.sid=sid}}
+        put(cleanA(n))}}
+    else{const rep=Number((val('arep')||{}).value)||0;const cnt=rep||1;for(let i=0;i<cnt;i++)put(cleanA({id:uid('a'),clientId,name,date:D(addD(parseD(date),i*7)),time,dur,note,done:false,sid:null}))}
+    sday=date;const p=parseD(date);sym=[p.getFullYear(),p.getMonth()];closeSheet();renderSched();
+    toast(as.id?'Appointment saved':((Number((val('arep')||{}).value)||0)>1?(Number(val('arep').value))+' appointments added':'Appointment added'));return}
   if(f.id==='eform'){const n=num(val('famt').value);if(!Number.isFinite(n)||n<=0){err('Please enter an amount above zero.');val('famt').focus();return}
     const date=val('fdate').value||today;
     const e=cleanE({id:es.id||uid('e'),type:es.type,amt:Math.round(n*100),scope:es.scope,cat:es.cat||'Other',note:val('fnote').value.trim(),date});
@@ -517,7 +688,6 @@ $('prev').addEventListener('click',()=>{ym=ym[1]===0?[ym[0]-1,11]:[ym[0],ym[1]-1
 $('next').addEventListener('click',()=>{ym=ym[1]===11?[ym[0]+1,0]:[ym[0],ym[1]+1];resetM();renderMoney();fit()});
 $('mlab').addEventListener('click',()=>{calOpen=!calOpen;if(!calOpen)selDay=null;renderMoney()});
 $('calg').addEventListener('click',ev=>{const b=ev.target.closest('[data-day]');if(!b)return;selDay=selDay===b.dataset.day?null:b.dataset.day;renderMoney()});
-$('dayx').addEventListener('click',()=>{selDay=null;renderMoney()});
 for(const b of document.querySelectorAll('[data-more]'))b.addEventListener('click',()=>{const k=b.dataset.more;open[k]=!open[k];renderMoney()});
 for(const b of document.querySelectorAll('.seg button'))b.addEventListener('click',()=>{filter=b.dataset.f;for(const x of document.querySelectorAll('.seg button'))x.setAttribute('aria-pressed',String(x===b));renderMoney();fit()});
 const fro=new ResizeObserver(()=>fit());fro.observe(document.body);
@@ -525,6 +695,15 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 function showTab(t){setTimeout(fit,0);tab=t;$('tmoney').setAttribute('aria-selected',String(t==='money'));$('tclients').setAttribute('aria-selected',String(t==='clients'));$('vmoney').hidden=t!=='money';$('vclients').hidden=t!=='clients';ls.set('mn.tab',t)}
 $('tmoney').addEventListener('click',()=>showTab('money'));$('tclients').addEventListener('click',()=>showTab('clients'));
 $('addc').addEventListener('click',openNewClient);
+$('anbtn').addEventListener('click',()=>{openSheet(anHtml(),'stats');fit()});
+$('csub').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){showCsub(b.dataset.v);ls.set('mn.csub',b.dataset.v)}});
+$('sprev').addEventListener('click',()=>{sym=sym[1]===0?[sym[0]-1,11]:[sym[0],sym[1]-1];renderSched()});
+$('snext').addEventListener('click',()=>{sym=sym[1]===11?[sym[0]+1,0]:[sym[0],sym[1]+1];renderSched()});
+$('scal').addEventListener('click',ev=>{const b=ev.target.closest('[data-sday]');if(!b)return;sday=b.dataset.sday;renderSched()});
+$('adda').addEventListener('click',()=>openAppt(null));
+$('slist').addEventListener('click',ev=>{const d=ev.target.closest('[data-done]');if(d){toggleDone(d.dataset.done);return}
+  const o=ev.target.closest('[data-appt]');if(!o)return;const a=(sampleA()?SAMPLE_A:appts).find(x=>x.id===o.dataset.appt);if(a)openAppt(a)});
+showCsub(ls.get('mn.csub','list')==='sched'?'sched':'list');
 $('clist').addEventListener('click',ev=>{
   const o=ev.target.closest('[data-open]');if(o){openClient(o.dataset.open);return}
   const l=ev.target.closest('[data-log]');if(!l)return;
@@ -537,7 +716,7 @@ $('cur').addEventListener('change',()=>{cur=$('cur').value;ls.set('mn.cur',cur);
 $('csv').addEventListener('click',async()=>{
   if(!entries.length){toast('Nothing to copy yet');return}
   const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const txt=['date,type,for,category,note,amount'].concat(entries.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>[e.date,e.type==='in'?'revenue':'expense',e.scope,q(e.cat),q(e.note),(e.type==='in'?'':'-')+(e.amt/100).toFixed(2)].join(','))).join('\n');
+  const txt=['date,type,for,category,note,amount'].concat(entries.slice().sort((a,b)=>a.date<b.date?-1:1).map(e=>[e.date,e.type==='in'?'income':'expense',e.scope,q(e.cat),q(e.note),(e.type==='in'?'':'-')+(e.amt/100).toFixed(2)].join(','))).join('\n');
   try{await navigator.clipboard.writeText(txt);toast('Copied, paste it into a spreadsheet')}catch(e){toast('Couldn’t copy on this device')}
 });
 
@@ -549,7 +728,7 @@ function backupLabel(){const t=ls.get('mn.lastBackup',null);const el=$('bkl');
   if(!t){el.textContent='Never backed up';$('bk').classList.toggle('due',entries.length+clients.length>0);return}
   const days=Math.floor((Date.now()-t)/864e5);el.textContent='Last backup: '+(days<1?'today':days===1?'yesterday':days+' days ago');$('bk').classList.toggle('due',days>=14)}
 $('bkx').addEventListener('click',async()=>{
-  const data={app:'MN',version:1,exported:new Date().toISOString(),cur,cats,entries,clients};
+  const data={app:'MN',version:2,exported:new Date().toISOString(),cur,cats,entries,clients,appts};
   const name='MN-backup-'+today+'.json';
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'});
   let ok=false;
@@ -562,12 +741,12 @@ $('bkf').addEventListener('change',async()=>{
   const f=$('bkf').files[0];$('bkf').value='';if(!f)return;
   let d=null;try{d=JSON.parse(await f.text())}catch(e){}
   if(!d||d.app!=='MN'||!Array.isArray(d.entries)||!Array.isArray(d.clients)){toast('That file isn’t an MN backup.');return}
-  const ne=d.entries.filter(validE).map(cleanE),nc=d.clients.filter(validC).map(cleanC);
+  const ne=d.entries.filter(validE).map(cleanE),nc=d.clients.filter(validC).map(cleanC),na=Array.isArray(d.appts)?d.appts.filter(validA).map(cleanA):[];
   const when=d.exported?new Date(d.exported).toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'}):'an earlier date';
-  openSheet(`<h3>Restore backup?</h3><p style="margin:12px 0 0">This replaces everything on this phone with the backup from <b>${esc(when)}</b>: ${ne.length} entries and ${nc.length} clients.</p><p class="s">Anything added after that backup will be gone.</p>
+  openSheet(`<h3>Restore backup?</h3><p style="margin:12px 0 0">This replaces everything on this phone with the backup from <b>${esc(when)}</b>: ${ne.length} entries, ${nc.length} clients and ${na.length} appointments.</p><p class="s">Anything added after that backup will be gone.</p>
    <div class="acts" style="margin-top:18px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" id="rgo">Restore</button></div>`,'restore');
   $('sheet').querySelector('#rgo').addEventListener('click',()=>{
-    entries=ne;clients=nc;if(d.cats&&okCats(d.cats)){cats=cleanCats(d.cats);ls.set('mn.cats',cats)}
+    entries=ne;clients=nc;appts=na;if(d.cats&&okCats(d.cats)){cats=cleanCats(d.cats);ls.set('mn.cats',cats)}
     if(typeof d.cur==='string'&&/^[A-Z]{3}$/.test(d.cur)){cur=d.cur;ls.set('mn.cur',cur);$('cur').value=cur}
     usedE=usedE||ne.length>0;usedC=usedC||nc.length>0;ls.set('mn.used',usedE);ls.set('mn.usedC',usedC);
     saveLocal();closeSheet();render();backupLabel();toast('Backup restored');});
