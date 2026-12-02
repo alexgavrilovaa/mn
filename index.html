@@ -88,6 +88,7 @@ button{cursor:pointer}
 .amt{font:600 16px Outfit,sans-serif;white-space:nowrap}
 .none{color:var(--mute);font-size:14px;padding:14px 4px;margin:0;border-bottom:1px solid var(--line)}
 .addline{width:100%;height:48px;margin-top:10px;border:1px dashed currentColor;border-radius:12px;background:none;font:600 16px Outfit,sans-serif}
+.addline.sm{height:38px;font-size:15px;margin:10px 0 2px;border-radius:10px}
 .addline.cl{color:var(--ink);border-style:solid;background:var(--sf)}
 .client{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;gap:6px;align-items:stretch;background:var(--sf);border-radius:16px;padding:6px;margin-top:10px}
 .cmain{display:block;width:100%;border:0;background:none;text-align:left;padding:8px 6px;color:var(--ink);border-radius:12px;overflow:hidden}
@@ -352,8 +353,8 @@ function ledgerHtml(p){
   ${p==='m'?'<p class="note" id="m-sample" hidden>These are example entries so you can see how it works. They disappear as soon as you add your first one.</p>':''}
   <div class="dayf" id="${p}-dayf" hidden><span id="${p}-dl"></span><span class="s">Tap the day again to go back</span></div>
   <div class="cols">
-    <section class="blk rev"><div class="bh"><h2>Income</h2><button class="addsm" type="button" data-add="in">+ Add</button><span id="${p}-si"></span></div><div id="${p}-li"></div></section>
-    <section class="blk exp"><div class="bh"><h2>Expenses</h2><button class="addsm" type="button" data-add="out">+ Add</button><span id="${p}-se"></span></div><div id="${p}-le"></div></section>
+    <section class="blk rev"><div class="bh"><h2>Income</h2><span id="${p}-si"></span></div><button class="addline sm rev" type="button" data-add="in">+ Add income</button><div id="${p}-li"></div></section>
+    <section class="blk exp"><div class="bh"><h2>Expenses</h2><span id="${p}-se"></span></div><button class="addline sm exp" type="button" data-add="out">+ Add expense</button><div id="${p}-le"></div></section>
   </div>`;
 }
 $('v-m').innerHTML=ledgerHtml('m');
