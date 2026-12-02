@@ -275,12 +275,12 @@ function normCats(c){
   return o;
 }
 const validE=e=>e&&typeof e.id==='string'&&(e.type==='in'||e.type==='out')&&Number.isFinite(e.amt)&&e.amt>0&&typeof e.date==='string'&&DATE.test(e.date);
-const cleanE=e=>({kind:'entry',id:String(e.id),type:e.type,amt:Math.round(e.amt),cat:String(e.cat||'Other').slice(0,30),note:String(e.note||'').slice(0,80),date:e.date,biz:!!e.biz});
+const cleanE=e=>{const o={kind:'entry',id:String(e.id),type:e.type,amt:Math.round(e.amt),cat:String(e.cat||'Other').slice(0,30),note:String(e.note||'').slice(0,80),date:e.date,biz:!!e.biz};if(Number.isFinite(e.hours)&&e.hours>0)o.hours=e.hours;return o};
 const okRow=r=>r&&typeof r.id==='string'&&Number.isFinite(r.hours)&&r.hours>0&&typeof r.date==='string'&&DATE.test(r.date);
 const validC=c=>c&&typeof c.id==='string'&&typeof c.name==='string'&&c.name.trim()!=='';
 const cleanC=c=>({kind:'client',id:String(c.id),name:String(c.name).slice(0,60),note:String(c.note||'').slice(0,120),bill:c.bill==='per'?'per':'pre',rate:Number.isFinite(c.rate)&&c.rate>0?Math.round(c.rate):0,
   packs:(Array.isArray(c.packs)?c.packs:[]).filter(okRow).map(p=>({id:p.id,date:p.date,hours:p.hours,paid:Number.isFinite(p.paid)&&p.paid>0?Math.round(p.paid):0})),
-  sessions:(Array.isArray(c.sessions)?c.sessions:[]).filter(okRow).map(s=>({id:s.id,date:s.date,hours:s.hours,paid:!!s.paid,amt:Number.isFinite(s.amt)&&s.amt>0?Math.round(s.amt):0,eid:typeof s.eid==='string'?s.eid:null}))});
+  sessions:(Array.isArray(c.sessions)?c.sessions:[]).filter(okRow).map(s=>({id:s.id,date:s.date,hours:s.hours,paid:!!s.paid,amt:Number.isFinite(s.amt)&&s.amt>0?Math.round(s.amt):0,eid:typeof s.eid==='string'?s.eid:null,...(s.hist?{hist:true}:{})}))});
 const validA=a=>a&&typeof a.id==='string'&&typeof a.name==='string'&&a.name.trim()!==''&&typeof a.date==='string'&&DATE.test(a.date)&&typeof a.time==='string'&&TIME.test(a.time)&&Number.isFinite(a.dur)&&a.dur>0;
 const cleanA=a=>({kind:'appt',id:String(a.id),clientId:typeof a.clientId==='string'?a.clientId:null,name:String(a.name).slice(0,60),date:a.date,time:a.time,dur:a.dur,note:String(a.note||'').slice(0,80),done:!!a.done,sid:typeof a.sid==='string'?a.sid:null});
 const okStart=s=>s&&Number.isFinite(s.amt)&&s.amt>=0&&typeof s.date==='string'&&DATE.test(s.date);
@@ -420,7 +420,8 @@ function renderClients(){
   const done=pre.filter(x=>x.left<=0).map(x=>x.c).sort((a,b)=>a.name.localeCompare(b.name));
   const left=pre.filter(x=>x.left>0).reduce((s,x)=>s+x.left,0);
   $('chl').textContent=fH(left);const ac=pre.filter(x=>x.left>0).length;$('cha').textContent=ac+(ac===1?' client with hours':' clients with hours');
-  let mh=0,ms=0;for(const c of list)for(const s of c.sessions)if(s.date.slice(0,7)===thisMonth){mh+=s.hours;ms++}
+  let mh=0,ms=0;for(const c of list)for(const s of c.sessions)if(!s.hist&&s.date.slice(0,7)===thisMonth){mh+=s.hours;ms++}
+  for(const e of entries)if(e.hours&&e.date.slice(0,7)===thisMonth){mh+=e.hours;ms++}
   $('cht').textContent=fH(mh);$('chs').textContent=ms+(ms===1?' lesson':' lessons');
   const ow=list.filter(c=>c.bill==='per').reduce((s,c)=>s+owed(c),0);$('cunp').hidden=!ow;$('cunp').textContent=fmt(ow)+' unpaid from clients who pay after each lesson';
   $('clist').innerHTML=(active.length||done.length)?active.map(clientCard).join('')+(done.length?'<h3 class="sub">Hours used up</h3>'+done.map(clientCard).join(''):''):'<p class="none">No clients yet. Add one when they buy hours or start regular lessons.</p>';
@@ -443,8 +444,8 @@ function removeSession(c,sid){
   return ()=>{put(before);if(eBefore)put(eBefore);if(ap)put(ap)};
 }
 function minusOne(c){
-  if(!c.sessions.length){toast(c.bill==='per'?'No lessons to remove':'No sessions to remove');return}
-  const lastS=c.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();
+  const pool=c.sessions.filter(s=>!s.hist);if(!pool.length){toast(c.bill==='per'?'No lessons to remove':'No sessions to remove');return}
+  const lastS=pool.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).pop();
   const undo=removeSession(c,lastS.id);
   toast('Removed '+fH(lastS.hours)+' from '+c.name+' ('+short(lastS.date)+')'+(lastS.paid&&lastS.amt?' · '+fmt(lastS.amt)+' out of Income':''),undo);
 }
@@ -563,7 +564,7 @@ function detailHtml(c,sample){
    <div><label for="shours">Hours</label><select class="field" id="shours">${[0.5,1,1.5,2,2.5,3].map(h=>`<option value="${h}"${h===1?' selected':''}>${h} h</option>`).join('')}</select></div></div>`;
   const histHtml=hist.length?hist.map(h=>h.k==='p'
      ?`<div class="hrow"><span><span class="t">Paid for ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${h.r.paid?' · '+esc(fmt(h.r.paid)):''}</span></span><span class="hv rev">+${esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="p" data-r="${esc(h.r.id)}" aria-label="Remove this payment">×</button></div>`
-     :`<div class="hrow"><span><span class="t">${per?'Lesson':'Session'} · ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${per?(h.r.paid?' · paid':' · unpaid'):''}</span></span><span class="hv${per&&!h.r.paid?' exp':''}">${per?esc(fmt(h.r.amt)):'−'+esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="s" data-r="${esc(h.r.id)}" aria-label="Remove this ${per?'lesson':'session'}">×</button></div>`).join(''):'<p class="none">Nothing yet.</p>';
+     :`<div class="hrow"><span><span class="t">${h.r.hist?'Used before MN':(per?'Lesson':'Session')} · ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${per?(h.r.paid?' · paid':' · unpaid'):''}</span></span><span class="hv${per&&!h.r.paid?' exp':''}">${per?esc(fmt(h.r.amt)):'−'+esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="s" data-r="${esc(h.r.id)}" aria-label="Remove this ${per?'lesson':'session'}">×</button></div>`).join(''):'<p class="none">Nothing yet.</p>';
   const head=`<div class="shead"><h3>${esc(c.name)}</h3>${sample?'':'<button class="link" type="button" data-act="cedit">Edit</button>'}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:''}`;
   const foot=`<p class="err" id="ferr" role="alert"></p><h3 class="sub">History</h3><div class="hist">${histHtml}</div>
    <div class="acts" style="margin-top:18px">${sample?'':'<button type="button" class="btn del" data-act="cdel">Delete client</button>'}<button type="button" class="btn ghost" data-act="close">Close</button></div>`;
@@ -651,7 +652,7 @@ function anHtml(){
   const catRows=(t,col)=>{const by={};for(const e of src)if(e.type===t)by[e.cat]=(by[e.cat]||0)+e.amt;const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]);const m=cs.length?cs[0][1]:1;
     return cs.length?cs.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span class="bar"><i style="width:${Math.max(3,v/m*100)}%;background:var(${col})"></i></span><span class="v">${esc(fmt(v))}</span></div>`).join(''):'<p class="none">Nothing in this period.</p>'};
   let coach='';
-  if(!biz){const sess=(sampleC()?SAMPLE_C:clients).flatMap(c=>c.sessions).filter(x=>x.date>=R.s&&x.date<=R.e);const hrs=sess.reduce((s,x)=>s+x.hours,0);
+  if(!biz){const sess=[...(sampleC()?SAMPLE_C:clients).flatMap(c=>c.sessions).filter(x=>!x.hist),...entries.filter(e=>e.hours)].filter(x=>x.date>=R.s&&x.date<=R.e);const hrs=sess.reduce((s,x)=>s+x.hours,0);
     const endC=R.eD>new Date(now.getFullYear(),now.getMonth(),now.getDate())?new Date(now.getFullYear(),now.getMonth(),now.getDate()):R.eD;
     const days=Math.max(1,Math.round((endC-R.sD)/864e5)+1);const perDay=an.per==='week';
     const avg=R.sD>now?0:sess.length/(perDay?days:Math.max(1,days/7));
