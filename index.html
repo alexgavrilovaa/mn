@@ -74,7 +74,11 @@ button{cursor:pointer}
 .dayf .s{display:block}
 .blk{margin-top:22px}
 .bh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:2px solid currentColor;padding-bottom:6px}
+.bh{align-items:center}
 .bh h2{font:600 18px/1.2 Outfit,sans-serif;margin:0}
+.bh span{margin-left:auto}
+.addsm{height:34px;padding:0 12px;border:1px solid currentColor;border-radius:17px;background:none;font:600 14px Outfit,sans-serif;color:inherit;margin-left:4px}
+.addsm:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 .bh span{font:600 16px Outfit,sans-serif;white-space:nowrap}
 .rev{color:var(--rev)}.exp{color:var(--exp)}
 .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:58px;padding:9px 4px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--ink)}
@@ -115,11 +119,16 @@ h3.sub{font:600 15px Outfit,sans-serif;color:var(--mute);margin:24px 2px 6px}
 footer{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:13px;color:var(--mute)}
 .tiny{height:32px;border:1px solid var(--line);border-radius:9px;background:none;padding:0 10px;font-size:13px;color:var(--mute)}
 .small{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--sf);padding:0 10px;font-size:14px}
-.bk{margin-top:14px;background:var(--sf);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.bk{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.bk .s{font-size:13px;opacity:.7}
+.bkb{display:flex;align-items:center;gap:4px;color:var(--mute)}
+.bkb button,.csvrow button{border:0;background:none;color:var(--mute);font-size:14px;height:40px;padding:0 10px;border-radius:10px}
+.bkb button:hover,.csvrow button:hover{color:var(--ink);background:var(--sf)}
+.csvrow{display:flex;justify-content:center;margin-top:18px}
+.csvrow button{font-size:13px;opacity:.6;height:36px}
 .bk b{display:block;font:600 15px Outfit,sans-serif}
 .bk.due{box-shadow:inset 0 0 0 1px var(--exp)}
 .bk.due .s{color:var(--exp)}
-.bkb{display:flex;gap:8px}
 .scrim{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:10}
 .scrim.on{display:flex}
 .sheet{background:var(--sf);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:94%;overflow:auto;animation:up .22s ease-out}
@@ -219,14 +228,12 @@ input[type=date].field::-webkit-date-and-time-value,input[type=time].field::-web
     </div>
   </section>
 
-  <footer>
-    <button class="tiny" id="csv" type="button">Copy as CSV</button>
-  </footer>
   <div class="bk" id="bk">
-    <div><b>Backup</b><span class="s" id="bkl">Never backed up</span></div>
-    <div class="bkb"><button class="small" type="button" id="bkx">Back up now</button><button class="small" type="button" id="bki">Restore</button></div>
+    <div class="bkb"><button type="button" id="bkx">Back up now</button><span aria-hidden="true">·</span><button type="button" id="bki">Restore</button></div>
+    <span class="s" id="bkl">Never backed up</span>
     <input type="file" id="bkf" accept="application/json,.json" hidden>
   </div>
+  <div class="csvrow"><button type="button" id="csv">Copy as CSV</button></div>
 </div>
 
 <div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -345,8 +352,8 @@ function ledgerHtml(p){
   ${p==='m'?'<p class="note" id="m-sample" hidden>These are example entries so you can see how it works. They disappear as soon as you add your first one.</p>':''}
   <div class="dayf" id="${p}-dayf" hidden><span id="${p}-dl"></span><span class="s">Tap the day again to go back</span></div>
   <div class="cols">
-    <section class="blk rev"><div class="bh"><h2>Income</h2><span id="${p}-si"></span></div><div id="${p}-li"></div><button class="addline rev" type="button" data-add="in">+ Add income</button></section>
-    <section class="blk exp"><div class="bh"><h2>Expenses</h2><span id="${p}-se"></span></div><div id="${p}-le"></div><button class="addline exp" type="button" data-add="out">+ Add expense</button></section>
+    <section class="blk rev"><div class="bh"><h2>Income</h2><button class="addsm" type="button" data-add="in">+ Add</button><span id="${p}-si"></span></div><div id="${p}-li"></div></section>
+    <section class="blk exp"><div class="bh"><h2>Expenses</h2><button class="addsm" type="button" data-add="out">+ Add</button><span id="${p}-se"></span></div><div id="${p}-le"></div></section>
   </div>`;
 }
 $('v-m').innerHTML=ledgerHtml('m');
@@ -667,7 +674,7 @@ function anHtml(){
    <div class="chart">${bk.map((x,i)=>`<button type="button" class="cb" data-bk="${i}" aria-pressed="${an.sel===i}" aria-label="${esc(x.full)}: income ${esc(fmt(x.i))}, expenses ${esc(fmt(x.x))}"><i class="ci" style="height:${x.i/mx*100}%"></i><i class="ce" style="height:${x.x/mx*100}%"></i></button>`).join('')}</div>
    <div class="clab">${bk.map(x=>`<span>${esc(x.l)}</span>`).join('')}</div>
    <div class="legend"><span><i class="ci"></i>Income</span>${biz?'':'<span><i class="ce"></i>Expenses</span>'}</div>
-   <div class="bkd">${sb?(biz?`<b>${esc(sb.full)}</b> · <span class="rev">${esc(fmt(sb.i))}</span>`:`<b>${esc(sb.full)}</b> · Overall <b>${(sb.i-sb.x>0?'+':sb.i-sb.x<0?'−':'')+esc(fmt(Math.abs(sb.i-sb.x)))}</b>`):'<span class="s">Tap a bar to see its amount.</span>'}</div>
+   <div class="bkd"${sb?'':' hidden'}>${sb?(biz?`<b>${esc(sb.full)}</b> · <span class="rev">${esc(fmt(sb.i))}</span>`:`<b>${esc(sb.full)}</b> · Overall <b>${(sb.i-sb.x>0?'+':sb.i-sb.x<0?'−':'')+esc(fmt(Math.abs(sb.i-sb.x)))}</b>`):''}</div>
    ${coach}
    ${biz?'':`<h3 class="sub">Expenses by category</h3><div class="cats">${catRows('out','--exp')}</div>`}
    <h3 class="sub">${biz?'Business income':'Income'} by category</h3><div class="cats">${catRows('in','--rev')}</div>
