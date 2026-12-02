@@ -407,7 +407,7 @@ function clientCard(c){
      <button class="qbtn" type="button" data-log="${esc(c.id)}" aria-label="Log a 1 hour lesson for ${esc(c.name)}">+1 h</button>
      ${ow?`<button class="paybtn" type="button" data-pay="${esc(c.id)}">Paid ${esc(fmt(ow))}</button>`:''}</div>`}
   const x=calc(c);const low=x.left<=2;const pct=x.bought?Math.max(0,Math.min(100,x.used/x.bought*100)):0;
-  const sub=x.left<0?`<span class="flag">${esc(fH(-x.left))} taught but not paid</span>`:x.left===0?'<span class="flag">All hours used, time to renew</span>':low?'<span class="flag">Almost done, time to renew</span>':`Used ${esc(fH(x.used))} of ${esc(fH(x.bought))}`;
+  const sub=x.left<0?`<span class="flag">${esc(fH(-x.left))} taught but not paid</span>`:x.left===0?'<span class="flag">All hours used, time to renew</span>':low?'<span class="flag">Almost done, time to renew</span>':`Used ${esc(fH(x.used))} of ${esc(fH(x.bought))}${packRate(c)?' · '+esc(fmt(Math.round(packRate(c))))+' / h':''}`;
   return `<div class="client${low?' low':''}"><button class="qbtn minus" type="button" data-minus="${esc(c.id)}" aria-label="Remove 1 hour for ${esc(c.name)}">−1 h</button>
    <button class="cmain" type="button" data-open="${esc(c.id)}"><span class="cname"><b>${esc(c.name)}</b><span class="left">${esc(fH(Math.max(0,x.left)))}<small>left</small></span></span><span class="hbar"><i style="width:${pct}%"></i></span><span class="s">${sub}</span></button>
    <button class="qbtn" type="button" data-log="${esc(c.id)}" aria-label="Log 1 hour for ${esc(c.name)}">+1 h</button></div>`;
@@ -426,7 +426,14 @@ function renderClients(){
   const ow=list.filter(c=>c.bill==='per').reduce((s,c)=>s+owed(c),0);$('cunp').hidden=!ow;$('cunp').textContent=fmt(ow)+' unpaid from clients who pay after each lesson';
   $('clist').innerHTML=(active.length||done.length)?active.map(clientCard).join('')+(done.length?'<h3 class="sub">Hours used up</h3>'+done.map(clientCard).join(''):''):'<p class="none">No clients yet. Add one when they buy hours or start regular lessons.</p>';
 }
-function logSession(c,date,hours){const n=copyC(c);const s={id:uid('s'),date,hours,paid:false,amt:c.bill==='per'?Math.round((c.rate||0)*hours):0};n.sessions.push(s);put(n);return s}
+function packRate(c){const used=c.sessions.reduce((t,x)=>t+x.hours,0);const ps=c.packs.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);let cum=0;
+  for(const p of ps){cum+=p.hours;if(used<cum)return p.hours?p.paid/p.hours:0}const l=ps[ps.length-1];return l&&l.hours?l.paid/l.hours:0}
+function logSession(c,date,hours){
+  const n=copyC(c);const s={id:uid('s'),date,hours,paid:false,amt:0,eid:null};
+  if(c.bill==='per')s.amt=Math.round((c.rate||0)*hours);
+  else{const a=Math.round(packRate(c)*hours);if(a>0){const e=cleanE({id:uid('e'),type:'in',amt:a,cat:'Lessons',note:c.name+' · '+fH(hours)+' (prepaid)',date,biz:false});put(e);s.amt=a;s.paid=true;s.eid=e.id}}
+  n.sessions.push(s);put(n);return s}
+const logMsg=(c,s)=>c.bill==='per'?(s.amt?' · '+fmt(s.amt)+' unpaid':''):(s.amt?' · '+fmt(s.amt)+' to Income':'')
 const copyC=c=>clone(c);
 function payClient(c){
   const un=unpaidOf(c);if(!un.length)return;const before=copyC(c);const total=un.reduce((s,x)=>s+x.amt,0);
@@ -454,7 +461,7 @@ $('clist').addEventListener('click',ev=>{
   if(b.dataset.open){openClient(b.dataset.open);return}
   if(sampleC()){toast('That’s an example client. Add your own first.');return}
   const id=b.dataset.log||b.dataset.minus||b.dataset.pay;const c=getC(id);if(!c)return;
-  if(b.dataset.log){const before=copyC(c);const s=logSession(c,today,1);toast('Logged 1 h for '+c.name+(c.bill==='per'&&s.amt?' · '+fmt(s.amt)+' unpaid':''),()=>put(before));return}
+  if(b.dataset.log){const s=logSession(c,today,1);toast('Logged 1 h for '+c.name+logMsg(c,s),()=>{const cc=getC(c.id);if(cc)removeSession(cc,s.id)});return}
   if(b.dataset.minus){minusOne(c);return}
   if(b.dataset.pay)payClient(c);
 });
@@ -477,7 +484,7 @@ function showCsub(v){csub=v;for(const b of $('csub').querySelectorAll('button'))
 function toggleDone(id){
   if(sampleA()){toast('That’s an example. Add your own appointment first.');return}
   const a=appts.find(x=>x.id===id);if(!a)return;const n={...a};const c=a.clientId?getC(a.clientId):null;
-  if(!a.done){n.done=true;if(c){const s=logSession(c,a.date,a.dur);n.sid=s.id;toast('Done · '+fH(a.dur)+' counted for '+c.name+(c.bill==='per'&&s.amt?' · '+fmt(s.amt)+' unpaid':''))}else toast('Marked as done')}
+  if(!a.done){n.done=true;if(c){const s=logSession(c,a.date,a.dur);n.sid=s.id;toast('Done · '+fH(a.dur)+' counted for '+c.name+logMsg(c,s))}else toast('Marked as done')}
   else{n.done=false;const cc=c&&getC(c.id);const sid=a.sid;n.sid=null;put(n);if(cc&&sid)removeSession(cc,sid);toast('Marked as not done');return}
   put(n);
 }
@@ -550,7 +557,7 @@ function openNewClient(){
    <div id="cpre"><div class="row2"><div><label for="chours">Hours paid for</label><input class="field" id="chours" inputmode="decimal" value="10"></div>
    <div><label for="cpaid">Amount paid</label><input class="field" id="cpaid" inputmode="decimal" placeholder="Optional"></div></div>
    <label for="cdate">Paid on</label><input class="field" id="cdate" type="date" value="${today}">
-   <p class="s" style="margin:8px 0 0">The amount paid is added to Income automatically.</p></div>
+   <p class="s" style="margin:8px 0 0">Each hour taught adds its share of this amount to Income (amount ÷ hours).</p></div>
    <div id="cper" hidden><label for="crate">Price per hour</label><input class="field" id="crate" inputmode="decimal" placeholder="e.g. 30">
    <p class="s" style="margin:8px 0 0">Each lesson shows as unpaid until you tap Paid. Then it’s added to Income.</p></div>
    <label for="cnote">Note</label><input class="field" id="cnote" maxlength="120" placeholder="Optional, e.g. Mon and Thu 18:00" autocomplete="off">
@@ -564,7 +571,7 @@ function detailHtml(c,sample){
    <div><label for="shours">Hours</label><select class="field" id="shours">${[0.5,1,1.5,2,2.5,3].map(h=>`<option value="${h}"${h===1?' selected':''}>${h} h</option>`).join('')}</select></div></div>`;
   const histHtml=hist.length?hist.map(h=>h.k==='p'
      ?`<div class="hrow"><span><span class="t">Paid for ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${h.r.paid?' · '+esc(fmt(h.r.paid)):''}</span></span><span class="hv rev">+${esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="p" data-r="${esc(h.r.id)}" aria-label="Remove this payment">×</button></div>`
-     :`<div class="hrow"><span><span class="t">${h.r.hist?'Used before MN':(per?'Lesson':'Session')} · ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${per?(h.r.paid?' · paid':' · unpaid'):''}</span></span><span class="hv${per&&!h.r.paid?' exp':''}">${per?esc(fmt(h.r.amt)):'−'+esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="s" data-r="${esc(h.r.id)}" aria-label="Remove this ${per?'lesson':'session'}">×</button></div>`).join(''):'<p class="none">Nothing yet.</p>';
+     :`<div class="hrow"><span><span class="t">${h.r.hist?'Used before MN':(per?'Lesson':'Session')} · ${esc(fH(h.r.hours))}</span><span class="s">${esc(short(h.r.date))}${per?(h.r.paid?' · paid':' · unpaid'):(h.r.amt?' · '+esc(fmt(h.r.amt))+' to Income':'')}</span></span><span class="hv${per&&!h.r.paid?' exp':''}">${per?esc(fmt(h.r.amt)):'−'+esc(fH(h.r.hours))}</span><button class="x" type="button" data-act="hdel" data-k="s" data-r="${esc(h.r.id)}" aria-label="Remove this ${per?'lesson':'session'}">×</button></div>`).join(''):'<p class="none">Nothing yet.</p>';
   const head=`<div class="shead"><h3>${esc(c.name)}</h3>${sample?'':'<button class="link" type="button" data-act="cedit">Edit</button>'}</div>${c.note?`<div class="s">${esc(c.note)}</div>`:''}`;
   const foot=`<p class="err" id="ferr" role="alert"></p><h3 class="sub">History</h3><div class="hist">${histHtml}</div>
    <div class="acts" style="margin-top:18px">${sample?'':'<button type="button" class="btn del" data-act="cdel">Delete client</button>'}<button type="button" class="btn ghost" data-act="close">Close</button></div>`;
@@ -724,13 +731,12 @@ $('sheet').addEventListener('click',ev=>{
   if(act==='ptoggle'){const p=val('packf');p.hidden=!p.hidden;if(!p.hidden)val('phours').focus();return}
   if(sheetKind==='client'&&sampleC()){err('This is an example client. Tap “+ New client” to add a real one.');return}
   const c=getC(openId);if(!c)return;
-  if(act==='slog'){const h=Number(val('shours').value);const d=val('sdate').value||today;const s=logSession(c,d,h);openClient(c.id);toast('Logged '+fH(h)+' for '+c.name+(c.bill==='per'&&s.amt?' · '+fmt(s.amt)+' unpaid':''));return}
+  if(act==='slog'){const h=Number(val('shours').value);const d=val('sdate').value||today;const s=logSession(c,d,h);openClient(c.id);toast('Logged '+fH(h)+' for '+c.name+logMsg(c,s));return}
   if(act==='cpay'){payClient(c);openClient(c.id);return}
   if(act==='padd'){const h=num(val('phours').value);if(!(h>0)){err('Please enter how many hours they paid for.');return}
     const paid=Math.round((num(val('ppaid').value)||0)*100);const d=val('pdate').value||today;
     const n=copyC(c);n.packs.push({id:uid('p'),date:d,hours:h,paid:paid>0?paid:0});put(n);
-    if(paid>0)put(payEntry(c.name,h,paid,d));
-    openClient(c.id);toast('Added '+fH(h)+' for '+c.name+(paid>0?' · '+fmt(paid)+' to Income':''));return}
+    openClient(c.id);toast('Added '+fH(h)+' for '+c.name+(paid>0?' · '+fmt(Math.round(paid/h))+' per hour':''));return}
   if(act==='hdel'){const rid=b.dataset.r;
     if(b.dataset.k==='s'){const s=c.sessions.find(x=>x.id===rid);const undo=removeSession(c,rid);openClient(c.id);toast('Removed'+(s&&s.paid&&s.amt?' · '+fmt(s.amt)+' out of Income':''),()=>{undo();if(sheetKind==='client')openClient(c.id)});return}
     const before=copyC(c);const n=copyC(c);n.packs=n.packs.filter(p=>p.id!==rid);put(n);
@@ -758,7 +764,7 @@ $('sheet').addEventListener('submit',ev=>{
     const h=num(val('chours').value);if(!(h>0)){err('Please enter how many hours they paid for.');val('chours').focus();return}
     const paid=Math.round((num(val('cpaid').value)||0)*100);const d=val('cdate').value||today;
     const c=cleanC({id:uid('c'),name,note:val('cnote').value.trim(),bill:'pre',packs:[{id:uid('p'),date:d,hours:h,paid:paid>0?paid:0}],sessions:[]});
-    closeSheet();put(c);if(paid>0)put(payEntry(name,h,paid,d));toast(name+' added with '+fH(h)+(paid>0?' · '+fmt(paid)+' to Income':''));return}
+    closeSheet();put(c);toast(name+' added with '+fH(h)+(paid>0?' · '+fmt(Math.round(paid/h))+' per hour':''));return}
   if(f.id==='ceform'){const c=getC(openId);if(!c)return;const name=val('cname').value.trim();if(!name){err('Please enter the client’s name.');return}
     const n=copyC(c);n.name=name;n.note=val('cnote').value.trim();n.bill=ncs.bill;
     if(ncs.bill==='per'){const r=num(val('crate').value);n.rate=r>0?Math.round(r*100):0}
