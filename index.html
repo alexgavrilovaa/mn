@@ -120,7 +120,11 @@ h3.sub{font:600 15px Outfit,sans-serif;color:var(--mute);margin:24px 2px 6px}
 footer{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;font-size:13px;color:var(--mute)}
 .tiny{height:32px;border:1px solid var(--line);border-radius:9px;background:none;padding:0 10px;font-size:13px;color:var(--mute)}
 .small{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--sf);padding:0 10px;font-size:14px}
-.bk{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.acct{margin-top:44px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.acctbtn{height:44px;padding:0 18px;border:1px solid var(--rev);border-radius:12px;background:none;color:var(--rev);font:600 15px Outfit,sans-serif}
+.lnk{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;padding:6px 2px;cursor:pointer}
+.err2{color:var(--exp)}
+.bk{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
 .bk .s{font-size:13px;opacity:.7}
 .bkb{display:flex;align-items:center;gap:4px;color:var(--mute)}
 .bkb button,.csvrow button{border:0;background:none;color:var(--mute);font-size:14px;height:40px;padding:0 10px;border-radius:10px}
@@ -206,6 +210,7 @@ input[type=date].field::-webkit-date-and-time-value,input[type=time].field::-web
     <button class="icon" type="button" id="anbtn" aria-label="Analytics"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></button>
   </div>
 
+  <button class="bkban" type="button" id="sbban" data-acct="open" hidden><span>Save everything online automatically</span><b>Turn on</b></button>
   <section id="v-m" role="tabpanel" aria-labelledby="t-m"></section>
 
   <section id="vclients" role="tabpanel" aria-labelledby="t-c" hidden>
@@ -229,6 +234,7 @@ input[type=date].field::-webkit-date-and-time-value,input[type=time].field::-web
     </div>
   </section>
 
+  <div class="acct" id="acct"></div>
   <div class="bk" id="bk">
     <div class="bkb"><button type="button" id="bkx">Back up now</button><span aria-hidden="true">·</span><button type="button" id="bki">Restore</button></div>
     <span class="s" id="bkl">Never backed up</span>
@@ -262,6 +268,132 @@ const fH=n=>(Math.round(n*10)/10)+' h';
 const short=d=>{if(d===today)return 'Today';return parseD(d).toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 const longD=d=>parseD(d).toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
 const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- online saving (Supabase) ----------
+   The phone stays the main copy (works offline). Every change is queued and uploaded;
+   changes from other devices are downloaded. Only the signed-in person can read their rows. */
+const SB_URL=ls.get('mn.sbTestUrl',null)||'https://ijeruhuyiiltgelmgnwc.supabase.co';
+const SB_KEY='sb_publishable_Yce32Udl_1MVrfFAb4OrIw_nthsuzon';
+let auth=ls.get('mn.auth',null);
+let outbox=ls.get('mn.outbox',{});let obv=0;
+let syncState=auth?'idle':'off',syncing=false,syncTimer=null;
+const saveOut=()=>ls.set('mn.outbox',outbox);
+function queue(id,kind,isDel){if(!auth)return;outbox[id]={kind,del:!!isDel,v:++obv};saveOut();scheduleSync()}
+function queueAll(){if(!auth)return;for(const x of entries)outbox[x.id]={kind:'entry',del:false,v:++obv};for(const x of clients)outbox[x.id]={kind:'client',del:false,v:++obv};for(const x of appts)outbox[x.id]={kind:'appt',del:false,v:++obv};outbox.settings={kind:'settings',del:false,v:++obv};saveOut();scheduleSync()}
+function setStartLS(v){ls.set('mn.start',v);queue('settings','settings')}
+function docFor(id,kind){if(kind==='settings')return {cats,start};const arr=kind==='client'?clients:kind==='appt'?appts:entries;return arr.find(x=>x.id===id)||null}
+function scheduleSync(ms){clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms==null?1500:ms)}
+async function authCall(path,body){
+  const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=j.msg||j.error_description||j.message||j.error||('error '+r.status);const e=new Error(m);e.status=r.status;throw e}
+  return j}
+function setSession(j){if(!j||!j.access_token)return false;auth={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000,user:{id:j.user&&j.user.id||(auth&&auth.user.id),email:j.user&&j.user.email||(auth&&auth.user.email)}};ls.set('mn.auth',auth);return true}
+async function refresh(force){
+  if(!auth)return;if(!force&&auth.expires_at-Date.now()>90e3)return;
+  try{setSession(await authCall('token?grant_type=refresh_token',{refresh_token:auth.refresh_token}))}
+  catch(e){if(e.status===400||e.status===401||e.status===403){auth=null;ls.set('mn.auth',null);syncState='expired';renderAccount()}throw e}}
+async function sbFetch(path,opt,retried){
+  await refresh(false);if(!auth)throw new Error('Signed out');
+  const r=await fetch(SB_URL+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+auth.access_token,'Content-Type':'application/json',...((opt&&opt.headers)||{})}});
+  if(r.status===401&&!retried){await refresh(true);return sbFetch(path,opt,true)}
+  return r}
+function applyRemote(rows){
+  let ch=false;
+  for(const r of rows){
+    if(outbox[r.id])continue;
+    if(r.kind==='settings'){if(!r.deleted&&r.data){if(r.data.cats){cats=normCats(r.data.cats);ls.set('mn.cats',cats)}start=okStart(r.data.start)?r.data.start:null;ls.set('mn.start',start);ch=true}continue}
+    const isC=r.kind==='client',isA=r.kind==='appt';
+    const list=isC?clients:isA?appts:entries;const i=list.findIndex(x=>x.id===r.id);
+    if(r.deleted){if(i>=0){list.splice(i,1);ch=true}continue}
+    const d={...(r.data||{}),id:r.id};const ok=isC?validC(d):isA?validA(d):validE(d);if(!ok)continue;
+    const c=isC?cleanC(d):isA?cleanA(d):cleanE(d);if(i>=0)list[i]=c;else list.push(c);ch=true;
+    if(isC){usedC=true;ls.set('mn.usedC',true)}else if(!isA){usedE=true;ls.set('mn.used',true)}
+  }
+  if(ch){ls.set('mn.entries',entries);ls.set('mn.clients',clients);ls.set('mn.appts',appts);render();if(sheetKind==='client'&&openId&&getC(openId)&&!$('sheet').contains(document.activeElement))openClient(openId)}
+}
+async function sync(){
+  if(!auth){syncState='off';renderAccount();return}
+  if(syncing){scheduleSync(3000);return}
+  if(navigator.onLine===false){syncState='offline';renderAccount();return}
+  syncing=true;syncState='syncing';renderAccount();
+  try{
+    const ids=Object.keys(outbox);
+    for(let i=0;i<ids.length;i+=250){
+      const chunk=ids.slice(i,i+250).map(id=>[id,outbox[id]]);const now=new Date().toISOString();
+      const rows=chunk.map(([id,o])=>{const d=o.del?null:docFor(id,o.kind);return {user_id:auth.user.id,id,kind:o.kind,data:d||{},deleted:o.del||!d,updated_at:now}});
+      const r=await sbFetch('/rest/v1/mn_docs?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
+      if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('upload '+r.status+' '+t.slice(0,120))}
+      for(const [id,o] of chunk)if(outbox[id]&&outbox[id].v===o.v)delete outbox[id];saveOut();
+    }
+    const since=ls.get('mn.pulled',null);let from=0,maxT=since;const got=[];
+    for(;;){
+      const q='/rest/v1/mn_docs?select=id,kind,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+from+(since?'&updated_at=gte.'+encodeURIComponent(new Date(Date.parse(since)-120e3).toISOString()):'');
+      const r=await sbFetch(q,{method:'GET',cache:'no-store'});if(!r.ok){const t=await r.text().catch(()=>'');throw new Error('download '+r.status+' '+t.slice(0,120))}
+      const rows=await r.json();got.push(...rows);if(rows.length<1000)break;from+=1000}
+    applyRemote(got);
+    for(const r of got)if(!maxT||Date.parse(r.updated_at)>Date.parse(maxT))maxT=r.updated_at;
+    if(maxT)ls.set('mn.pulled',maxT);
+    ls.set('mn.lastSync',Date.now());syncState='ok';
+  }catch(e){syncState=auth?'error':'expired';ls.set('mn.syncErr',String(e.message||e).slice(0,160))}
+  syncing=false;renderAccount();
+  if(auth&&Object.keys(outbox).length&&syncState==='ok')scheduleSync(500);
+}
+/* first sign-in on a phone: download what's online first, then upload only what this phone has that isn't online yet */
+async function firstSync(){
+  syncing=true;
+  try{
+    const got=[];let from=0;
+    for(;;){const r=await sbFetch('/rest/v1/mn_docs?select=id,kind,data,deleted,updated_at&order=updated_at.asc,id.asc&limit=1000&offset='+from,{method:'GET',cache:'no-store'});
+      if(!r.ok)throw new Error('download '+r.status);const rows=await r.json();got.push(...rows);if(rows.length<1000)break;from+=1000}
+    outbox={};saveOut();applyRemote(got);
+    const online=new Set(got.map(r=>r.id));
+    for(const x of entries)if(!online.has(x.id))outbox[x.id]={kind:'entry',del:false,v:++obv};
+    for(const x of clients)if(!online.has(x.id))outbox[x.id]={kind:'client',del:false,v:++obv};
+    for(const x of appts)if(!online.has(x.id))outbox[x.id]={kind:'appt',del:false,v:++obv};
+    if(!online.has('settings'))outbox.settings={kind:'settings',del:false,v:++obv};
+    saveOut();let maxT=null;for(const r of got)if(!maxT||Date.parse(r.updated_at)>Date.parse(maxT))maxT=r.updated_at;ls.set('mn.pulled',maxT);
+  }catch(e){syncState='error';ls.set('mn.syncErr',String(e.message||e))}
+  syncing=false;await sync();
+}
+function ago(t){if(!t)return 'never';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
+function renderAccount(){
+  const el=$('acct');if(!el)return;
+  const ban=$('sbban');if(ban)ban.hidden=!!auth;
+  if(!auth){el.innerHTML=`<button type="button" class="acctbtn" data-acct="open">${syncState==='expired'?'Sign in again to keep saving online':'Turn on online saving'}</button><span class="s">${syncState==='expired'?'Your sign-in ran out. Your data is still on this phone.':'Not saved online yet. Only on this phone.'}</span>`;return}
+  const pend=Object.keys(outbox).length;
+  const st=syncState==='syncing'?'Saving online…':syncState==='offline'?'Offline · '+pend+' changes will upload when you’re online':syncState==='error'?'Couldn’t save online right now. MN will try again.':pend?pend+' changes waiting to upload':'Saved online · '+ago(ls.get('mn.lastSync',0));
+  el.innerHTML=`<span class="s${syncState==='error'?' err2':''}">${esc(st)}</span><span class="s">${esc(auth.user.email||'')} · <button type="button" class="lnk" data-acct="sync">Sync now</button> · <button type="button" class="lnk" data-acct="out">Sign out</button></span>`;
+}
+function openAuth(mode){
+  openSheet(`<form id="authform" novalidate><h3>${mode==='up'?'Create your MN login':'Sign in to MN'}</h3>
+   <p class="s" style="margin:6px 0 0">${mode==='up'?'Do this once. After that, everything you write saves online automatically, and a new phone gets it all back when you sign in.':'Use the email and password you chose when you created your login.'}</p>
+   <div class="pair" id="amode" style="margin-top:14px"><button type="button" data-v="up" aria-pressed="${mode==='up'}">Create login</button><button type="button" data-v="in" aria-pressed="${mode!=='up'}">Sign in</button></div>
+   <label for="aemail">Email</label><input class="field" id="aemail" type="email" autocomplete="email" inputmode="email" data-focus>
+   <label for="apass">Password</label><input class="field" id="apass" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" minlength="6">
+   ${mode==='up'?'<p class="s" style="margin:8px 0 0">At least 6 characters. Save it in your iPhone passwords.</p>':''}
+   <p class="err" id="ferr" role="alert"></p>
+   <div class="acts"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="submit" class="btn" id="asub">${mode==='up'?'Create login':'Sign in'}</button></div></form>`,'auth');
+  es.amode=mode;
+}
+async function doAuth(){
+  const email=val('aemail').value.trim(),pw=val('apass').value;
+  if(!/^\S+@\S+\.\S+$/.test(email)){err('Please enter your email.');return}
+  if(pw.length<6){err('The password needs at least 6 characters.');return}
+  const btn=val('asub');btn.disabled=true;btn.textContent='Please wait…';err('');
+  try{
+    let j;
+    if(es.amode==='up'){j=await authCall('signup',{email,password:pw});
+      if(!j.access_token){try{j=await authCall('token?grant_type=password',{email,password:pw})}catch(e){err('Login created, but Supabase wants the email confirmed first. Turn off “Confirm email” in Supabase, then sign in.');btn.disabled=false;btn.textContent='Create login';return}}}
+    else j=await authCall('token?grant_type=password',{email,password:pw});
+    if(!setSession(j))throw new Error('No session');ls.set('mn.hadLogin',true);
+    ls.set('mn.pulled',null);closeSheet();syncState='syncing';renderAccount();await firstSync();
+    toast(syncState==='ok'?'Online saving is on':'Signed in. MN will finish uploading shortly.');
+  }catch(e){const m=String(e.message||'');
+    err(/already registered|already exists/i.test(m)?'This email already has a login. Tap “Sign in” instead.':/invalid login|invalid credentials/i.test(m)?'Wrong email or password.':/signups not allowed|signup is disabled/i.test(m)?'New logins are turned off for this app.':/failed to fetch|network/i.test(m)?'No internet connection. Try again when you’re online.':'Couldn’t sign in: '+m);
+    btn.disabled=false;btn.textContent=es.amode==='up'?'Create login':'Sign in'}
+}
+
 
 /* ---------- data ---------- */
 const DEF_CATS={in:['Lessons','Tournament','Salary','Gift','Refund','Other'],out:['Food','Home','Transport','Fun','Health','Shopping','Court rent','Balls & strings','Equipment','Travel','Taxes','Other'],bin:['Sales','Services','Other'],bout:['Supplies','Marketing','Fees','Rent','Other']};
@@ -330,13 +462,13 @@ function put(d){
   const arr=d.kind==='client'?clients:d.kind==='appt'?appts:entries;
   const i=arr.findIndex(x=>x.id===d.id);if(i>=0)arr[i]=d;else arr.push(d);
   if(d.kind==='client'){usedC=true;ls.set('mn.usedC',true)}else if(d.kind==='entry'){usedE=true;ls.set('mn.used',true)}
-  saveLocal();render();
+  saveLocal();queue(d.id,d.kind);render();
 }
 function del(d){
   if(d.kind==='client')clients=clients.filter(x=>x.id!==d.id);else if(d.kind==='appt')appts=appts.filter(x=>x.id!==d.id);else entries=entries.filter(x=>x.id!==d.id);
-  saveLocal();render();
+  saveLocal();queue(d.id,d.kind,true);render();
 }
-function saveCats(){ls.set('mn.cats',cats);ls.set('mn.dirty',Date.now());backupLabel()}
+function saveCats(){ls.set('mn.cats',cats);ls.set('mn.dirty',Date.now());queue('settings','settings');backupLabel()}
 const getC=id=>clients.find(c=>c.id===id);
 
 /* ---------- toast ---------- */
@@ -716,6 +848,7 @@ function drawStats(){const st=$('sheet').scrollTop;$('sheet').innerHTML=anHtml()
 /* ---------- sheet events ---------- */
 $('sheet').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const act=b.dataset.act;
+  if(sheetKind==='auth'&&b.closest('#amode')){const e=val('aemail').value;openAuth(b.dataset.v);val('aemail').value=e;return}
   if(sheetKind==='stats'){
     if(b.dataset.src){an.src=b.dataset.src;an.sel=null;an.editStart=false;drawStats();return}
     if(b.dataset.per){an.per=b.dataset.per;an.off=0;an.sel=null;drawStats();return}
@@ -723,9 +856,9 @@ $('sheet').addEventListener('click',ev=>{
     if(b.dataset.bk!=null){const i=Number(b.dataset.bk);an.sel=an.sel===i?null:i;drawStats();return}
     if(act==='stedit'){an.editStart=true;drawStats();const f=val('stamt');if(f)f.focus();return}
     if(act==='stcancel'){an.editStart=false;drawStats();return}
-    if(act==='stclear'){const before=start;start=null;ls.set('mn.start',null);an.editStart=false;drawStats();toast('Starting amount removed',()=>{start=before;ls.set('mn.start',before);if(sheetKind==='stats')drawStats()});return}
+    if(act==='stclear'){const before=start;start=null;setStartLS(null);an.editStart=false;drawStats();toast('Starting amount removed',()=>{start=before;setStartLS(before);if(sheetKind==='stats')drawStats()});return}
     if(act==='stsave'){const a=num(val('stamt').value);const d=val('stdate').value;if(!(a>=0)||val('stamt').value.trim()===''){toast('Please enter the starting amount');return}if(!DATE.test(d)){toast('Please choose a date');return}
-      start={amt:Math.round(a*100),date:d};ls.set('mn.start',start);ls.set('mn.dirty',Date.now());an.editStart=false;drawStats();toast('Starting amount saved');return}
+      start={amt:Math.round(a*100),date:d};setStartLS(start);ls.set('mn.dirty',Date.now());an.editStart=false;drawStats();toast('Starting amount saved');return}
     if(act==='close')closeSheet();return;
   }
   if(sheetKind==='entry'){
@@ -799,6 +932,7 @@ $('sheet').addEventListener('submit',ev=>{
     const paid=Math.round((num(val('cpaid').value)||0)*100);const d=val('cdate').value||today;
     const c=cleanC({id:uid('c'),name,note:val('cnote').value.trim(),bill:'pre',packs:[{id:uid('p'),date:d,hours:h,paid:paid>0?paid:0}],sessions:[]});
     closeSheet();put(c);toast(name+' added with '+fH(h)+(paid>0?' · '+fmt(Math.round(paid/h))+' per hour':''));return}
+  if(f.id==='authform'){doAuth();return}
   if(f.id==='peform'){const c=getC(openId);if(!c)return;const h=num(val('phours').value);if(!(h>0)){err('Please enter the hours.');return}
     const paid=Math.round((num(val('ppaid').value)||0)*100);const d=val('pdate').value||today;
     const n=copyC(c);const p=n.packs.find(x=>x.id===es.pid);if(!p)return;p.hours=h;p.paid=paid>0?paid:0;p.date=d;put(n);recalcPrepaid(n);
@@ -867,17 +1001,28 @@ $('bkf').addEventListener('change',async()=>{
   openSheet(`<h3>Restore backup?</h3><p style="margin:12px 0 0">This replaces everything on this phone with the backup from <b>${esc(when)}</b>: ${ne.length} entries, ${nc.length} clients and ${na.length} appointments.</p><p class="s">Anything added after that backup will be gone.</p>
    <div class="acts" style="margin-top:18px"><button type="button" class="btn ghost" data-act="close">Cancel</button><button type="button" class="btn" id="rgo">Restore</button></div>`,'restore');
   val('rgo').addEventListener('click',()=>{
+    const oldDocs=[...entries,...clients,...appts].map(x=>[x.id,x.kind]);const keep=new Set([...ne,...nc,...na].map(x=>x.id));
     entries=ne;clients=nc;appts=na;if(d.cats){cats=normCats(d.cats);ls.set('mn.cats',cats)}
+    for(const [id,k] of oldDocs)if(!keep.has(id))queue(id,k,true);
     if(okStart(d.start)){start=d.start;ls.set('mn.start',start)}
     usedE=usedE||ne.length>0;usedC=usedC||nc.length>0;ls.set('mn.used',usedE);ls.set('mn.usedC',usedC);
-    saveLocal();ls.set('mn.lastBackup',Date.now());closeSheet();render();toast('Backup restored');});
+    saveLocal();queueAll();ls.set('mn.lastBackup',Date.now());closeSheet();render();toast(auth?'Backup restored · saving online':'Backup restored');});
 });
+
+/* account controls */
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-acct]');if(!b)return;const a=b.dataset.acct;
+  if(a==='open')openAuth(ls.get('mn.hadLogin',false)?'in':'up');
+  else if(a==='sync'){ls.set('mn.pulled',null);sync()}
+  else if(a==='out'){auth=null;ls.set('mn.auth',null);outbox={};saveOut();syncState='off';renderAccount();toast('Signed out. Your data is still on this phone.')}});
+window.addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},5*60e3);
 
 /* ---------- start ---------- */
 ls.set('mn.cats',cats);
 showTab('m');
 showCsub(ls.get('mn.csub','list')==='sched'?'sched':'list');
-render();
+render();renderAccount();if(auth){ls.set('mn.hadLogin',true);sync()}
 const fro=new ResizeObserver(()=>fit());fro.observe(document.body);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
